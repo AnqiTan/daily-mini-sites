@@ -10,6 +10,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#fbf4ec">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+SC:wght@500;700;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
@@ -319,7 +320,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 {
 const $ = id => document.getElementById(id);
 const KEY = "little-one-is-coming";
-const SYNC = window.GR_SYNC || "https://ntfy.sh/";       // 免费的公共实时消息服务，不用注册
+const BROKER = window.GR_BROKER || "wss://broker.emqx.io:8084/mqtt";   // 免费的公共实时消息服务器（MQTT），不用注册
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 /* 设置 ⇄ 游戏码（混淆过，肉眼看不出答案） */
@@ -571,7 +572,7 @@ $("board").addEventListener("click", e => {
     if(!me){ toast("先选一下你是谁，或者就在旁边围观～"); if(me === null) showPicker(); return; }
     if(turnName() !== me){ toast(`还没轮到你哦，现在轮到 ${turnName()}`); return; }
   }
-  const msg = {k:"dig", r:st.round, i, w:me || ""};
+  const msg = {k:"dig", r:st.round, i, w:me || "", c:decide(i), n:st.order.length};
   if(net && net.online){ if(st.pending === i) return; st.pending = i; cell.classList.add("pending"); send(msg).finally(() => { st.pending = null; cell.classList.remove("pending"); }); }
   else applyDig(msg, true);
 });
@@ -579,7 +580,7 @@ $("board").addEventListener("click", e => {
 function applyDig(m, local){
   if(m.r !== st.round || st.open[m.i] || st.done) return;
   const cell = $("board").children[m.i]; if(!cell) return;
-  setColor(m.i, decide(m.i));
+  setColor(m.i, /^[brn]$/.test(m.c || "") ? m.c : decide(m.i));
   st.open[m.i] = true; st.order.push(m.i);
   cell.classList.add("open");
   crumbs(cell);
@@ -600,7 +601,8 @@ function applyReset(m){
 }
 function handle(m){
   if(!m || typeof m !== "object") return;
-  if(m.k === "dig" && Number.isInteger(m.i) && m.i >= 0 && m.i < st.open.length) applyDig({k:"dig", r:+m.r||0, i:m.i, w:String(m.w||"").slice(0,20)});
+  if((+m.r||0) > st.round) applyReset({r:+m.r||0});
+  if(m.k === "dig" && Number.isInteger(m.i) && m.i >= 0 && m.i < st.open.length) applyDig({k:"dig", r:+m.r||0, i:m.i, c:String(m.c||""), w:String(m.w||"").slice(0,20)});
   else if(m.k === "skip") applySkip({r:+m.r||0, n:+m.n});
   else if(m.k === "reset") applyReset({r:+m.r||0});
 }
@@ -709,60 +711,42 @@ $("copyLink").addEventListener("click", async () => {
   catch(e){ const r = document.createRange(); r.selectNodeContents($("link")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("已选中，请长按复制"); }
 });
 
-/* ---------- 联网同步（ntfy.sh） ---------- */
+/* ---------- 联网同步（MQTT 公共服务器，保留消息让后加入的人也能看到进度） ---------- */
 function setNet(kind, text){ const el = $("net"); el.className = "net " + kind; el.lastElementChild.textContent = text; }
-function stopNet(){ if(net){ net.stop = true; try{ net.es && net.es.close(); }catch(e){} clearTimeout(net.timer); net = null; } }
-function eat(raw){
-  if(!raw || raw.event !== "message" || !raw.id || st.seen.has(raw.id)) return;
-  st.seen.add(raw.id); net.last = raw.id;
-  try{ handle(JSON.parse(raw.message)); }catch(e){}
-}
+function stopNet(){ if(net){ net.stop = true; try{ net.c && net.c.end(true); }catch(e){} net = null; } }
+function base(){ return "daily-mini-sites/baby-reveal/" + cfg.t; }
 async function startNet(topic){
-  const me_ = net = { stop:false, last:"all", es:null, timer:0, topic };
+  const me_ = net = { stop:false, online:false, c:null };
   setNet("", "正在连接…");
-  // 1) 先把之前大家挖过的补上
-  try{
-    st.loading = true;
-    const res = await fetch(SYNC + topic + "/json?poll=1&since=all", {cache:"no-store"});
-    if(!res.ok) throw new Error(res.status);
-    const lines = (await res.text()).split("\n").filter(Boolean).map(l => { try{ return JSON.parse(l); }catch(e){ return null; } });
-    // 先找最新一轮，只重放这一轮
-    let maxR = 0;
-    lines.forEach(l => { try{ const m = JSON.parse(l && l.message); if(m && m.k === "reset") maxR = Math.max(maxR, +m.r||0); }catch(e){} });
-    if(maxR > st.round) applyReset({r:maxR});
-    lines.forEach(eat);
-  }catch(e){
-    if(me_.stop) return;
-    st.loading = false;
-    setNet("off", "暂时连不上网络同步，可以先在这台设备上玩");
-  }
-  st.loading = false;
+  for(let k=0; k<50 && !window.mqtt; k++) await sleep(100);
   if(me_.stop) return;
-  // 2) 实时订阅
-  const open = () => {
+  if(!window.mqtt){ setNet("off", "联网组件没加载出来，可以先在这台设备上玩"); return; }
+  st.loading = true;
+  const c = me_.c = window.mqtt.connect(BROKER, { connectTimeout: 8000, reconnectPeriod: 3000, clean: true,
+    clientId: "gr_" + Math.random().toString(36).slice(2, 12) });
+  let settle = 0;
+  const done = () => { clearTimeout(settle); settle = setTimeout(() => { st.loading = false; }, 900); };
+  c.on("connect", () => {
     if(me_.stop) return;
-    const es = new EventSource(SYNC + topic + "/sse?since=" + encodeURIComponent(net.last));
-    me_.es = es;
-    es.onopen = () => { me_.online = true; setNet("on", "已联网，大家看到的是同一块蛋糕"); };
-    es.onmessage = ev => { try{ eat(JSON.parse(ev.data)); }catch(e){} };
-    es.onerror = () => {
-      me_.online = false; setNet("off", "网络不稳，正在重连…");
-      if(es.readyState === 2){ me_.timer = setTimeout(open, 3000); }
-    };
-  };
-  open();
+    me_.online = true; setNet("on", "已联网，大家看到的是同一块蛋糕");
+    c.subscribe(base() + "/#", { qos: 1 }, () => done());
+  });
+  c.on("message", (t, payload) => {
+    if(me_.stop || !payload || !payload.length) return;
+    let m; try{ m = JSON.parse(payload.toString()); }catch(e){ return; }
+    handle(m);
+    if(st.loading) done();
+  });
+  c.on("reconnect", () => { me_.online = false; setNet("off", "网络不稳，正在重连…"); });
+  c.on("offline", () => { me_.online = false; setNet("off", "网络断开了，正在重连…"); });
+  c.on("error", () => { me_.online = false; setNet("off", "连不上同步服务器，正在重试…"); });
 }
-async function send(m){
-  if(!cfg.t) return;
-  for(let n=0;n<3;n++){
-    try{
-      const res = await fetch(SYNC + cfg.t, {method:"POST", body:JSON.stringify(m)});
-      if(res.ok) return;
-      if(res.status === 429){ toast("操作太快啦，稍等几秒再试"); return; }
-    }catch(e){}
-    await sleep(800);
-  }
-  toast("这一下没同步出去，检查一下网络");
+function send(m){
+  return new Promise(res => {
+    if(!net || !net.c || !net.online){ toast("这一下没同步出去，检查一下网络"); return res(); }
+    const sub = m.k === "dig" ? `r${m.r}/c${m.i}` : m.k === "skip" ? `r${m.r}/s${m.n}` : "round";
+    net.c.publish(base() + "/" + sub, JSON.stringify(m), { qos: 1, retain: true }, err => { if(err) toast("这一下没同步出去，检查一下网络"); res(); });
+  });
 }
 
 /* ---------- 声音 ---------- */
