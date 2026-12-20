@@ -391,7 +391,7 @@ function startGame(c){
   $("link").textContent = location.href;
 
   const colors = Array(N*N).fill(null);
-  st = { hid: Array(N*N).fill(null), colors, round: 0, open: Array(N*N).fill(false), order: [], skips: 0, done: false, finder: "", seen: new Set() };
+  st = { who: Array(N*N).fill(""), hid: Array(N*N).fill(null), colors, round: 0, open: Array(N*N).fill(false), order: [], skips: 0, done: false, finder: "", seen: new Set() };
   const board = $("board");
   board.style.gridTemplateColumns = board.style.gridTemplateRows = `repeat(${N},minmax(0,1fr))`;
   board.innerHTML = colors.map((col,i) =>
@@ -581,23 +581,24 @@ function applyDig(m, local){
   if(m.r !== st.round || st.open[m.i] || st.done) return;
   const cell = $("board").children[m.i]; if(!cell) return;
   setColor(m.i, /^[brn]$/.test(m.c || "") ? m.c : decide(m.i));
-  st.open[m.i] = true; st.order.push(m.i);
+  st.open[m.i] = true; st.order.push(m.i); st.who[m.i] = m.w || "";
   cell.classList.add("open");
   crumbs(cell);
   if(!st.loading) beep(st.colors[m.i] === "b" ? 523 : 659, .1);
   const ln = findLine();
+  saveLocal();
   if(ln){ st.done = true; st.finder = m.w || ""; reveal(ln); return; }
   if(m.w && !st.loading) $("log").textContent = `${m.w} 挖出了一颗${st.colors[m.i] === "b" ? "蓝色" : st.colors[m.i] === "n" ? "金色彩蛋" : "粉色"}`;
   updateStatus();
 }
 function applySkip(m){
   if(m.r !== st.round || st.done || m.n !== st.order.length + st.skips) return;
-  st.skips++; updateStatus();
+  st.skips++; saveLocal(); updateStatus();
 }
 function applyReset(m){
   if(m.r <= st.round) return;
-  st.round = m.r; st.colors.fill(null); st.hid.fill(null); st.open.fill(false); st.order = []; st.skips = 0; st.done = false; st.finder = "";
-  clearBoardUI(); updateStatus(); $("reveal").classList.remove("show");
+  st.round = m.r; st.colors.fill(null); st.hid.fill(null); st.who.fill(""); st.open.fill(false); st.order = []; st.skips = 0; st.done = false; st.finder = "";
+  clearBoardUI(); updateStatus(); $("reveal").classList.remove("show"); saveLocal();
 }
 function handle(m){
   if(!m || typeof m !== "object") return;
@@ -711,42 +712,65 @@ $("copyLink").addEventListener("click", async () => {
   catch(e){ const r = document.createRange(); r.selectNodeContents($("link")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("已选中，请长按复制"); }
 });
 
-/* ---------- 联网同步（MQTT 公共服务器，保留消息让后加入的人也能看到进度） ---------- */
+/* ---------- 联网同步（MQTT 公共服务器） ----------
+   公共服务器不保存历史，所以：每台设备自己记一份进度（本机存储），
+   新打开的人会喊一声 hello，在线的人把当前进度发给他。 */
 function setNet(kind, text){ const el = $("net"); el.className = "net " + kind; el.lastElementChild.textContent = text; }
 function stopNet(){ if(net){ net.stop = true; try{ net.c && net.c.end(true); }catch(e){} net = null; } }
-function base(){ return "daily-mini-sites/baby-reveal/" + cfg.t; }
+function base(){ return "daily-mini-sites/baby-reveal/" + cfg.t + "/ev"; }
+function snapshot(){ return { r: st.round, skips: st.skips, digs: st.order.map(i => ({ i, c: st.colors[i], w: st.who[i] || "" })) }; }
+function saveLocal(){ try{ if(cfg && cfg.t) localStorage.setItem("grst-" + cfg.t, JSON.stringify(snapshot())); }catch(e){} }
+function loadSnap(sn){
+  if(!sn || typeof sn !== "object") return;
+  const r = +sn.r || 0, digs = Array.isArray(sn.digs) ? sn.digs : [];
+  if(r < st.round) return;
+  if(r === st.round && digs.length <= st.order.length) return;
+  const was = st.loading; st.loading = true;
+  if(r > st.round) applyReset({r});
+  for(const d of digs){
+    if(!d || !Number.isInteger(d.i) || d.i < 0 || d.i >= st.open.length || st.open[d.i]) continue;
+    applyDig({ k:"dig", r, i:d.i, c:String(d.c || ""), w:String(d.w || "").slice(0,20) });
+  }
+  if((+sn.skips || 0) > st.skips){ st.skips = +sn.skips; updateStatus(); }
+  st.loading = was;
+}
 async function startNet(topic){
-  const me_ = net = { stop:false, online:false, c:null };
+  const me_ = net = { stop:false, online:false, c:null, id: "gr_" + Math.random().toString(36).slice(2, 12) };
+  try{ loadSnap(JSON.parse(localStorage.getItem("grst-" + topic) || "null")); }catch(e){}
   setNet("", "正在连接…");
-  for(let k=0; k<50 && !window.mqtt; k++) await sleep(100);
+  for(let k=0; k<60 && !window.mqtt; k++) await sleep(100);
   if(me_.stop) return;
   if(!window.mqtt){ setNet("off", "联网组件没加载出来，可以先在这台设备上玩"); return; }
-  st.loading = true;
-  const c = me_.c = window.mqtt.connect(BROKER, { connectTimeout: 8000, reconnectPeriod: 3000, clean: true,
-    clientId: "gr_" + Math.random().toString(36).slice(2, 12) });
-  let settle = 0;
-  const done = () => { clearTimeout(settle); settle = setTimeout(() => { st.loading = false; }, 900); };
+  const c = me_.c = window.mqtt.connect(BROKER, { connectTimeout: 8000, reconnectPeriod: 3000, clean: true, clientId: me_.id });
   c.on("connect", () => {
     if(me_.stop) return;
     me_.online = true; setNet("on", "已联网，大家看到的是同一块蛋糕");
-    c.subscribe(base() + "/#", { qos: 1 }, () => done());
+    c.subscribe(base(), { qos: 1 }, () => { publish({ k:"hello", id: me_.id }); });
   });
   c.on("message", (t, payload) => {
     if(me_.stop || !payload || !payload.length) return;
     let m; try{ m = JSON.parse(payload.toString()); }catch(e){ return; }
+    if(m.k === "hello"){
+      if(m.id !== me_.id && (st.order.length || st.round)) setTimeout(() => publish({ k:"state", to: m.id, ...snapshot() }), 150 + Math.random()*600);
+      return;
+    }
+    if(m.k === "state"){ if(m.to === me_.id || !m.to) loadSnap(m); return; }
     handle(m);
-    if(st.loading) done();
   });
   c.on("reconnect", () => { me_.online = false; setNet("off", "网络不稳，正在重连…"); });
   c.on("offline", () => { me_.online = false; setNet("off", "网络断开了，正在重连…"); });
   c.on("error", () => { me_.online = false; setNet("off", "连不上同步服务器，正在重试…"); });
 }
-function send(m){
+function publish(m){
   return new Promise(res => {
-    if(!net || !net.c || !net.online){ toast("这一下没同步出去，检查一下网络"); return res(); }
-    const sub = m.k === "dig" ? `r${m.r}/c${m.i}` : m.k === "skip" ? `r${m.r}/s${m.n}` : "round";
-    net.c.publish(base() + "/" + sub, JSON.stringify(m), { qos: 1, retain: true }, err => { if(err) toast("这一下没同步出去，检查一下网络"); res(); });
+    if(!net || !net.c || !net.online) return res(false);
+    net.c.publish(base(), JSON.stringify(m), { qos: 1 }, err => res(!err));
   });
+}
+async function send(m){
+  if(!net || !net.online){ toast("这一下没同步出去，检查一下网络"); return; }
+  const ok = await publish(m);
+  if(!ok) toast("这一下没同步出去，检查一下网络");
 }
 
 /* ---------- 声音 ---------- */
