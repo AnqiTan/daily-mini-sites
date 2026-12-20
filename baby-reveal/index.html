@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boy or Girl? · 性别揭晓盲挖蛋糕</title>
+<meta name="description" content="一起盲挖蛋糕，揭晓宝宝的性别。">
+<meta property="og:title" content="Boy or Girl? 来一起挖蛋糕揭晓宝宝性别 🎂">
+<meta property="og:description" content="每人挖开一颗巧克力，只有宝宝真实性别的颜色能连成一线。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf4ec">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+SC:wght@500;700;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf4ec;--ink:#4b3a33;--muted:#9a857a;--gold:#c8a26b;--gold-d:#a57f47;--gold-l:#ecd9b6;
+  --blue:#7fb3dd;--blue-d:#4a86bd;--blue-l:#e3eef8;
+  --pink:#f0a3b8;--pink-d:#d36d8c;--pink-l:#fbe6ec;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --script:"Great Vibes",cursive;
+  --sans:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+/* 水彩晕染 + 纸张颗粒 */
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(38% 30% at 12% 10%,rgba(240,163,184,.38),transparent 70%),
+    radial-gradient(34% 28% at 92% 22%,rgba(127,179,221,.30),transparent 70%),
+    radial-gradient(40% 32% at 85% 92%,rgba(240,163,184,.26),transparent 70%),
+    radial-gradient(36% 30% at 6% 85%,rgba(127,179,221,.28),transparent 70%);
+  filter:blur(10px)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:600px;margin:0 auto;padding:18px 16px 48px;position:relative}
+.hidden{display:none!important}
+
+/* 标题 */
+.hero{text-align:center;margin:6px 0 10px}
+.hero .script{font-family:var(--script);font-size:clamp(46px,13vw,74px);line-height:1;color:var(--gold-d);
+  background:linear-gradient(100deg,#b88b4e,#e8cf9c 40%,#b0844a 60%,#dcbd85);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.8));padding:0 .15em}
+.hero .cn{font-family:var(--serif);font-weight:900;font-size:clamp(24px,6.6vw,34px);letter-spacing:.12em;margin-top:2px}
+.hero .cn .b{color:var(--blue-d)} .hero .cn .g{color:var(--pink-d)} .hero .cn .o{color:var(--muted);font-weight:500;font-size:.7em;letter-spacing:.05em;margin:0 .3em}
+.divider{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--gold);margin:8px auto 4px;font-size:12px}
+.divider::before,.divider::after{content:"";height:1px;width:64px;background:linear-gradient(90deg,transparent,var(--gold))}
+.divider::after{transform:scaleX(-1)}
+.sub{text-align:center;color:var(--muted);margin:0 0 14px;font-family:var(--serif);font-size:15px;letter-spacing:.04em}
+
+/* 按钮与表单 */
+button,.btn{font:600 15px/1 var(--serif);letter-spacing:.08em;cursor:pointer;border:0;border-radius:999px;padding:14px 26px;min-height:46px;color:#fff;
+  background:linear-gradient(135deg,#d9b67c,#b88b4e);box-shadow:0 6px 18px rgba(168,124,64,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .15s,box-shadow .15s}
+button:active{transform:translateY(1px) scale(.99)}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--gold-d);outline-offset:3px}
+.ghost{background:rgba(255,255,255,.75);color:var(--ink);box-shadow:0 2px 10px rgba(120,90,60,.12),inset 0 0 0 1px rgba(200,162,107,.45);backdrop-filter:blur(6px)}
+.card{background:rgba(255,253,250,.82);backdrop-filter:blur(8px);border-radius:24px;padding:22px;box-shadow:0 18px 50px rgba(120,80,60,.12),inset 0 0 0 1px rgba(200,162,107,.35);position:relative}
+.card::before{content:"";position:absolute;inset:7px;border-radius:18px;border:1px dashed rgba(200,162,107,.35);pointer-events:none}
+.field{margin-bottom:18px}
+.field>label,.lab{display:block;font:700 15px/1.4 var(--serif);letter-spacing:.06em;margin-bottom:8px}
+.hint{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.55}
+input[type=text]{width:100%;font:16px var(--sans);padding:11px 14px;border:1px solid rgba(200,162,107,.5);border-radius:14px;background:#fffdfa;color:var(--ink)}
+.seg{display:flex;gap:10px;flex-wrap:wrap}
+.seg label{flex:1 1 130px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(200,162,107,.45);border-radius:14px;padding:11px;cursor:pointer;font:600 15px var(--serif);min-height:46px;background:#fffdfa;transition:.2s}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){border-color:var(--gold-d);background:#fbf1e1;box-shadow:inset 0 0 0 1px var(--gold-d)}
+.seg label.b:has(input:checked){border-color:var(--blue-d);background:var(--blue-l);box-shadow:inset 0 0 0 1px var(--blue-d)}
+.seg label.r:has(input:checked){border-color:var(--pink-d);background:var(--pink-l);box-shadow:inset 0 0 0 1px var(--pink-d)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.pearl{display:inline-block;width:16px;height:16px;border-radius:50%;flex:none}
+.pearl.b{background:radial-gradient(circle at 35% 30%,#fff 0 8%,#cfe4f6 20%,var(--blue) 60%,var(--blue-d))}
+.pearl.r{background:radial-gradient(circle at 35% 30%,#fff 0 8%,#fde0e8 20%,var(--pink) 60%,var(--pink-d))}
+
+/* 状态 */
+.net{display:flex;justify-content:center;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+.net i{width:7px;height:7px;border-radius:50%;background:#c9bdb4}.net.on i{background:#6cbf8c;box-shadow:0 0 0 3px rgba(108,191,140,.2)}.net.off i{background:#e3b25a}
+.me{font-size:14px;text-align:center;color:var(--muted);margin-bottom:4px}
+.me button{padding:6px 12px;min-height:30px;font-size:12px;margin-left:6px}
+.legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin:6px 0 4px;font:600 14px var(--serif);letter-spacing:.06em;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px}
+.status{text-align:center;font:700 18px/1.5 var(--serif);letter-spacing:.04em;min-height:32px;margin:8px 0 6px}
+.who{display:inline-block;padding:2px 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--gold-l),0 3px 10px rgba(120,90,60,.1);color:var(--gold-d)}
+.skip{font-size:12px;padding:6px 12px;min-height:30px;margin-left:8px;vertical-align:middle}
+
+/* ---------- 蛋糕 ---------- */
+.stage{position:relative;width:min(94vw,540px);aspect-ratio:1;margin:6px auto 0}
+.stand{position:absolute;left:2%;right:2%;bottom:-3%;height:20%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(120,85,60,.28),transparent);filter:blur(6px)}
+.plate{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,#fff 0 62%,#f2ebe4 63%,#fbf8f5 68%,#e6ddd4 70.5%,transparent 71%),
+             conic-gradient(from 0deg,#f5efe8,#fff,#efe6dc,#fff,#f5efe8);
+  box-shadow:0 14px 30px rgba(120,85,60,.18),inset 0 -6px 14px rgba(150,120,90,.12)}
+.plate::after{content:"";position:absolute;inset:3.5%;border-radius:50%;border:1.5px solid rgba(200,162,107,.55)}
+.cake{position:absolute;inset:7%;border-radius:50%;
+  background:
+    radial-gradient(circle at 38% 30%,rgba(255,255,255,.9),transparent 42%),
+    radial-gradient(circle at 50% 50%,#fffaf2 0 58%,#fbefe1 80%,#f2dcc4 100%);
+  box-shadow:0 10px 0 #edd5bb,0 12px 0 #e2c4a4,0 22px 30px rgba(120,80,50,.25),inset 0 -10px 30px rgba(210,170,130,.25)}
+.cake .gold-ring{position:absolute;inset:15.5%;border-radius:50%;border:1px solid rgba(200,162,107,.5);box-shadow:0 0 0 5px rgba(255,255,255,.4)}
+.flecks{position:absolute;inset:0;pointer-events:none}
+.flecks i{position:absolute;border-radius:2px;background:linear-gradient(135deg,#f3dfb2,#c8a26b);opacity:.85}
+.rim{position:absolute;inset:0;pointer-events:none}
+.rosette{position:absolute;width:12.5%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) rotate(var(--r));
+  background:
+    radial-gradient(circle at 50% 50%,#fffdf9 0 14%,transparent 15%),
+    repeating-conic-gradient(from var(--r),#fffdf9 0 22deg,#efe0cd 30deg,#fffdf9 45deg),
+    #fff;
+  box-shadow:0 3px 5px rgba(150,110,80,.28),inset 0 -3px 5px rgba(200,170,140,.35)}
+.rosette::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#f6ead9);box-shadow:inset 0 -1px 3px rgba(190,150,110,.4)}
+.pearlet{position:absolute;width:3.2%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 35% 30%,#fff 0 15%,#f2dfb5 40%,#c39a5e);box-shadow:0 1px 2px rgba(120,80,40,.4)}
+
+.board{position:absolute;inset:21%;display:grid;gap:5%}
+.cell{position:relative;border:0;padding:0;border-radius:50%;background:transparent;min-height:0;cursor:pointer;box-shadow:none;letter-spacing:0}
+.cell:active{transform:none}
+.cell .ball{position:absolute;inset:7%;border-radius:50%;opacity:0;transform:scale(.4)}
+.cell .ball.b{background:radial-gradient(circle at 33% 28%,#fff 0 7%,#d9ebf8 16%,var(--blue) 58%,var(--blue-d) 100%);box-shadow:0 4px 8px rgba(74,134,189,.45)}
+.cell .ball.r{background:radial-gradient(circle at 33% 28%,#fff 0 7%,#fde4ec 16%,var(--pink) 58%,var(--pink-d) 100%);box-shadow:0 4px 8px rgba(211,109,140,.45)}
+.cell .ball.n{background:radial-gradient(circle at 33% 28%,#fff 0 7%,#fbedc9 16%,#e2c286 55%,#b48a4c 100%);box-shadow:0 4px 8px rgba(180,138,76,.45)}
+.pearl.n{background:radial-gradient(circle at 35% 30%,#fff 0 8%,#fbedc9 20%,#e2c286 60%,#b48a4c)}
+.cell .ball::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.55),transparent 45%)}
+/* 松露巧克力盖子 */
+.cell .lid{position:absolute;inset:0;border-radius:50%;
+  background:
+    repeating-linear-gradient(118deg,transparent 0 16%,rgba(255,236,214,.16) 16% 19%),
+    radial-gradient(circle at 34% 28%,#a06c4b 0,#6b3f27 38%,#43241a 75%,#2e1810);
+  box-shadow:0 5px 8px rgba(60,30,15,.4),inset 0 -5px 9px rgba(0,0,0,.35),inset 0 3px 5px rgba(255,220,190,.18);
+  display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.cell .lid span{font:italic 600 clamp(18px,6vw,32px)/1 "Playfair Display",serif;
+  background:linear-gradient(160deg,#fff1cf,#d8b06e 50%,#a77c3d);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+.cell.small .lid span{font-size:clamp(12px,3.6vw,20px)}
+.cell .lid::after{content:"";position:absolute;left:22%;top:14%;width:26%;height:16%;border-radius:50%;background:rgba(255,235,215,.28);filter:blur(1px)}
+@media (hover:hover){.cell:not(.open):hover .lid{transform:translateY(-3px) scale(1.04)}}
+.cell.open{cursor:default}
+.cell.open .lid{opacity:0;pointer-events:none;transition:opacity .12s}
+.cell.open .ball{opacity:1;transform:none;transition:transform .55s cubic-bezier(.3,1.7,.5,1) .08s,opacity .2s .05s}
+.cell.win .ball{animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{to{transform:scale(1.12);filter:brightness(1.12) drop-shadow(0 0 10px rgba(255,236,190,.95))}}
+.shard{position:absolute;left:50%;top:50%;width:46%;height:46%;pointer-events:none;
+  background:radial-gradient(circle at 30% 30%,#8b5a3c,#3e2216);animation:shard .75s cubic-bezier(.2,.7,.4,1) forwards;z-index:3}
+@keyframes shard{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--rot));opacity:0}}
+.spark{position:absolute;left:50%;top:50%;width:6px;height:6px;pointer-events:none;z-index:4;
+  background:radial-gradient(circle,#fff 0 30%,#ffe7a8 60%,transparent 70%);border-radius:50%;animation:spark .8s ease-out forwards}
+@keyframes spark{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.2);opacity:0}}
+svg.line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5}
+
+.log{font-size:14px;color:var(--muted);text-align:center;margin:18px 0 0;font-family:var(--serif);min-height:22px}
+.result{text-align:center;margin-top:16px}
+.result .small{color:var(--muted);font-family:var(--serif)}
+.result .big{font-family:var(--serif);font-weight:900;font-size:clamp(30px,8vw,44px);letter-spacing:.12em;margin:4px 0}
+.share{margin-top:22px}
+.linkbox{word-break:break-all;font-size:13px;margin:10px 0;padding:10px 12px;border-radius:12px;background:#fbf3e8;user-select:all;color:var(--gold-d)}
+.rules{color:var(--muted);text-align:center;font-size:14px;margin-top:22px;line-height:1.7}
+.foot{text-align:center;font-family:var(--script);font-size:24px;color:var(--gold);margin-top:22px}
+
+/* 选人 */
+.picker{position:fixed;inset:0;background:rgba(60,40,30,.35);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
+.picker .card{width:min(420px,100%);background:#fffdf9}
+.names{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.names button{flex:1 1 40%}
+
+/* ---------- 揭晓大场面 ---------- */
+.reveal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;overflow:hidden;
+  opacity:0;pointer-events:none;transition:opacity .8s}
+.reveal.show{opacity:1;pointer-events:auto}
+.reveal .bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,var(--c1),var(--c2) 70%)}
+.reveal .rays{position:absolute;left:50%;top:45%;width:260vmax;height:260vmax;transform:translate(-50%,-50%);opacity:.22;
+  background:repeating-conic-gradient(from 0deg,#fff 0 6deg,transparent 6deg 18deg);animation:spin 40s linear infinite;
+  -webkit-mask:radial-gradient(circle,#000 0 10%,transparent 45%);mask:radial-gradient(circle,#000 0 10%,transparent 45%)}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.reveal .inner{position:relative;padding:20px;color:#fff}
+.reveal .pre{font:500 clamp(15px,4vw,18px)/1.6 var(--serif);letter-spacing:.12em;opacity:0;animation:up .8s .3s forwards}
+.reveal .its{font-family:var(--script);font-size:clamp(70px,22vw,140px);line-height:1.05;margin:4px 0;text-shadow:0 4px 30px rgba(255,255,255,.6),0 2px 0 rgba(0,0,0,.08);opacity:0;animation:zoom 1.1s .6s cubic-bezier(.2,1.4,.4,1) forwards}
+.reveal .zh{font:900 clamp(30px,9vw,52px)/1.2 var(--serif);letter-spacing:.3em;margin-right:-.3em;text-shadow:0 3px 14px rgba(0,0,0,.12);opacity:0;animation:up .9s 1.3s forwards}
+.reveal .post{font:500 15px/1.6 var(--serif);letter-spacing:.06em;margin-top:16px;opacity:0;animation:up .8s 1.8s forwards}
+.reveal .row{opacity:0;animation:up .8s 2.2s forwards}
+.reveal .ghost{background:rgba(255,255,255,.25);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes zoom{from{opacity:0;transform:scale(.4) rotate(-6deg)}to{opacity:1;transform:none}}
+.balloon{position:absolute;bottom:-160px;width:var(--w);pointer-events:none;animation:rise var(--d) var(--dl) ease-in forwards}
+@keyframes rise{to{transform:translate(var(--sx),calc(-100vh - 260px)) rotate(var(--rot))}}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(75,58,51,.92);color:#fff;padding:10px 18px;border-radius:999px;z-index:60;font-size:14px;transition:opacity .3s;opacity:0;pointer-events:none;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+/* 横屏：左边信息，右边蛋糕 */
+.gl{display:grid;grid-template-columns:minmax(0,1fr)}
+.side,.side2{min-width:0}
+@media (orientation:landscape) and (min-width:640px){
+  .wrap:has(#game:not(.hidden)){max-width:1240px;padding:14px 28px 24px}
+  .gl{grid-template-columns:minmax(280px,1fr) auto;grid-template-areas:"side main" "side2 main";column-gap:clamp(24px,4vw,64px);align-items:center;min-height:calc(100vh - 40px)}
+  .side{grid-area:side;align-self:end}
+  .side2{grid-area:side2;align-self:start}
+  .main{grid-area:main}
+  .stage{width:min(calc(100vh - 70px),56vw,640px);margin:0}
+  .side .hero,.side .sub,.side .net,.side .me,.side .legend,.side .status,.side .log{text-align:left;justify-content:flex-start}
+  .side .divider{justify-content:flex-start}.side .divider::before{display:none}
+  .side2 .result,.side2 .rules{text-align:left}.side2 .row{justify-content:flex-start}
+  .side2 .foot{text-align:left}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px){
+  .hero .script{font-size:44px}.hero .cn{font-size:20px}.divider,.foot,.rules{display:none}
+  .status{font-size:16px;margin:4px 0}.sub{margin-bottom:6px;font-size:13px}.row{margin-top:10px}
+  button{padding:10px 18px;min-height:40px;font-size:13px}.legend{margin:2px 0}
+}
+.cell.pending .lid{animation:pend .6s ease-in-out infinite alternate}@keyframes pend{to{transform:scale(.92)}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+<div class="wrap">
+
+  <!-- 设置：只给知道答案的人看 -->
+  <section id="setup" class="hidden">
+    <div class="hero"><div class="script">Boy or Girl?</div><div class="cn"><span class="b">男宝</span><span class="o">还是</span><span class="g">女宝</span></div></div>
+    <div class="divider">✦</div>
+    <p class="sub">性别揭晓盲挖蛋糕 · 由知道答案的人来设置</p>
+    <form class="card" id="form">
+      <div class="field"><label for="fP">准爸妈的名字</label><input type="text" id="fP" value="周宇星 & 朱紫蓝" placeholder="例如：小明 & 小红" maxlength="30"></div>
+      <div class="field"><label for="fN">宝宝小名（可不填）</label><input type="text" id="fN" value="Mulan" placeholder="例如：豆豆" maxlength="12"></div>
+      <div class="field">
+        <span class="lab">宝宝的真实性别 🤫</span>
+        <div class="seg">
+          <label class="b"><input type="radio" name="g" id="gB" value="b"><span class="pearl b"></span>男孩 · 蓝</label>
+          <label class="r"><input type="radio" name="g" id="gR" value="r"><span class="pearl r"></span>女孩 · 粉</label>
+        </div>
+        <div class="hint">粉色和蓝色会混在一起，只有这个颜色能连成一条线，而且会一直悬着，挖到最后才揭晓。答案加密在链接里，看不出来。</div>
+      </div>
+      <div class="field">
+        <span class="lab">棋盘</span>
+        <div class="seg">
+          <label><input type="radio" name="m" id="m3" value="3" checked>三子棋 3×3</label>
+          <label><input type="radio" name="m" id="m5" value="5">五子棋 5×5</label>
+        </div>
+      </div>
+      <div class="field"><label for="fW">参与挖的人（可不填，用逗号或空格隔开）</label><input type="text" id="fW" value="周宇星, 朱紫蓝" placeholder="例如：周宇星, 朱紫蓝, Anqi" maxlength="160">
+        <div class="hint">填了就按顺序轮流挖，每个人打开链接时选自己是谁；不填就谁都可以挖。</div></div>
+      <button type="submit" style="width:100%">藏好颜色，生成联网房间</button>
+    </form>
+  </section>
+
+  <!-- 游戏 -->
+  <section id="game" class="hidden"><div class="gl"><div class="side">
+    <div class="hero"><div class="script">Boy or Girl?</div><div class="cn"><span class="b">男宝</span><span class="o">还是</span><span class="g">女宝</span></div></div>
+    <div class="divider">✦</div>
+    <p class="sub" id="gSub"></p>
+    <div class="net" id="net"><i></i><span>正在连接…</span></div>
+    <div class="me hidden" id="me"></div>
+    <div class="legend"><span><span class="pearl b"></span>蓝 · 男宝</span><span><span class="pearl r"></span>粉 · 女宝</span><span><span class="pearl n"></span>金 · 彩蛋</span></div>
+    <div class="status" id="status"></div>
+    <p class="log" id="log"></p>
+  </div>
+  <div class="main">
+    <div class="stage" id="stage">
+      <div class="stand"></div><div class="plate"></div>
+      <div class="cake"><div class="flecks" id="flecks"></div><div class="gold-ring"></div><div class="rim" id="rim"></div><div class="board" id="board"></div></div>
+      <svg class="line" id="line"></svg>
+    </div>
+  </div>
+  <div class="side2">
+    <div class="result hidden" id="result">
+      <div class="small" id="rPre"></div>
+      <div class="big" id="rBig"></div>
+      <div class="small" id="rPost"></div>
+      <div class="row">
+        <button class="ghost" id="openAll" type="button">把剩下的都挖开</button>
+        <button class="ghost" id="again" type="button">再看一次揭晓</button>
+      </div>
+    </div>
+    <div class="row" id="tools">
+      <button class="ghost" id="reset" type="button">重新盖上 · 换一种排布</button>
+      <button class="ghost hidden" id="invite" type="button">邀请大家</button>
+      <button class="ghost hidden" id="edit" type="button">改设置</button>
+    </div>
+    <p class="rules" id="rules"></p>
+    <div class="foot">with love</div>
+  </div></div></section>
+
+  <section id="bad" class="hidden">
+    <div class="hero"><div class="script">Oops</div><div class="cn" style="font-size:22px">链接好像不完整</div></div>
+    <p class="sub">请让发链接的人重新复制一次完整的链接～</p>
+  </section>
+</div>
+
+<!-- 揭晓大场面 -->
+<div class="reveal" id="reveal">
+  <div class="bg"></div><div class="rays"></div><div id="balloons"></div>
+  <div class="inner">
+    <div class="pre" id="vPre"></div>
+    <div class="its" id="vIts"></div>
+    <div class="zh" id="vZh"></div>
+    <div class="post" id="vPost"></div>
+    <div class="row"><button class="ghost" id="vClose" type="button">回到蛋糕</button><button class="ghost" id="vAgain" type="button">再来一次彩带</button></div>
+  </div>
+</div>
+
+    <div class="picker hidden" id="share"><div class="card">
+      <b>把这个链接发给大家</b>（微信、短信都行）。每个人用自己的手机打开，就是同一块蛋糕，谁挖开一颗，所有人那边都会同时打开：
+      <div class="linkbox" id="link"></div>
+      <div class="row" style="justify-content:flex-start;margin-top:6px"><button id="copyLink" type="button">复制链接</button></div>
+      <p class="hint">链接里的答案是加密的，你自己看到的蛋糕也是盖着的，不会剧透。最好等大家都打开了再开始挖。</p>
+      <div class="row"><button class="ghost" id="shareClose" type="button">好的</button></div>
+    </div></div>
+
+<!-- 选择自己是谁 -->
+<div class="picker hidden" id="picker">
+  <div class="card">
+    <div class="lab" style="font-size:18px">你是谁？</div>
+    <p class="hint" style="margin:0">选好以后，轮到你的时候才能挖。</p>
+    <div class="names" id="names"></div>
+    <div class="row" style="margin-top:4px"><button class="ghost" id="watch" type="button">我只是来围观的</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = "little-one-is-coming";
+const SYNC = window.GR_SYNC || "https://ntfy.sh/";       // 免费的公共实时消息服务，不用注册
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+/* 设置 ⇄ 游戏码（混淆过，肉眼看不出答案） */
+function encode(o){
+  const b = enc.encode(JSON.stringify(o)), k = enc.encode(KEY);
+  return "g" + Array.from(b, (x,i) => ((x ^ k[i % k.length] ^ (i*29 & 255)) & 255).toString(16).padStart(2,"0")).join("");
+}
+function decode(s){
+  try{
+    s = String(s).trim().replace(/^#/, "");
+    if(!/^g[0-9a-f]+$/.test(s) || s.length % 2 === 0) return null;
+    const k = enc.encode(KEY), h = s.slice(1), b = new Uint8Array(h.length/2);
+    for(let i=0;i<b.length;i++) b[i] = parseInt(h.substr(i*2,2),16) ^ k[i % k.length] ^ (i*29 & 255);
+    const o = JSON.parse(dec.decode(b));
+    return (o.g === "b" || o.g === "r") && (o.m === 3 || o.m === 5) ? o : null;
+  }catch(e){ return null; }
+}
+function toast(t){ const el = $("toast"); el.textContent = t; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => el.style.opacity = 0, 2400); }
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+function randId(){ const a = new Uint8Array(12); crypto.getRandomValues(a); return "gr" + Array.from(a, x => (x % 36).toString(36)).join(""); }
+
+let cfg = null, st = null, me = null, net = null;
+
+/* ---------- 设置 ---------- */
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const g = document.querySelector("input[name=g]:checked");
+  if(!g){ toast("先选一下宝宝的真实性别哦"); return; }
+  const c = {
+    p: $("fP").value.trim(), n: $("fN").value.trim(), g: g.value,
+    m: +document.querySelector("input[name=m]:checked").value,
+    w: [...new Set($("fW").value.split(/[,，、;；\s]+/).map(s => s.trim()).filter(Boolean))].slice(0, 20),
+    t: randId()
+  };
+  store("gr-host-" + c.t, "1");
+  location.hash = encode(c);
+});
+$("edit").addEventListener("click", () => {
+  $("fP").value = cfg.p || ""; $("fN").value = cfg.n || ""; $("fW").value = (cfg.w || []).join(", ");
+  $(cfg.g === "b" ? "gB" : "gR").checked = true; $(cfg.m === 5 ? "m5" : "m3").checked = true;
+  stopNet();
+  $("game").classList.add("hidden"); $("setup").classList.remove("hidden");
+});
+
+/* ---------- 路由 ---------- */
+function route(){
+  const h = location.hash.slice(1);
+  ["setup","game","bad"].forEach(id => $(id).classList.add("hidden"));
+  if(!h){ stopNet(); $("setup").classList.remove("hidden"); return; }
+  const c = decode(h);
+  if(!c){ $("bad").classList.remove("hidden"); return; }
+  startGame(c);
+}
+addEventListener("hashchange", route);
+
+/* ---------- 游戏 ---------- */
+function startGame(c){
+  stopNet();
+  cfg = c;
+  const N = c.m, host = !!store("gr-host-" + (c.t || ""));
+  $("game").classList.remove("hidden");
+  $("gSub").textContent = (c.p ? c.p + " 的" : "") + (c.n ? `「${c.n}」` : "宝宝") + "性别揭晓 · " + (N === 3 ? "三子棋" : "五子棋") + "蛋糕";
+  $("rules").textContent = `蛋糕里的 ${N*N} 颗糖珠藏着粉色、蓝色，还有个别金色彩蛋（不算颜色），大家轮流挖开一颗。只有宝宝真实性别的颜色能连成 ${N} 个一线（横、竖、斜），连上的那一刻就揭晓！`;
+  $("invite").classList.toggle("hidden", !host);
+  if(host && !store("gr-shown-" + c.t)){ store("gr-shown-" + c.t, "1"); $("share").classList.remove("hidden"); }
+  $("edit").classList.toggle("hidden", !host);
+  $("link").textContent = location.href;
+
+  const colors = Array(N*N).fill(null);
+  st = { hid: Array(N*N).fill(null), colors, round: 0, open: Array(N*N).fill(false), order: [], skips: 0, done: false, finder: "", seen: new Set() };
+  const board = $("board");
+  board.style.gridTemplateColumns = board.style.gridTemplateRows = `repeat(${N},minmax(0,1fr))`;
+  board.innerHTML = colors.map((col,i) =>
+    `<button class="cell${N===5?" small":""}" type="button" data-i="${i}" aria-label="第 ${Math.floor(i/N)+1} 行第 ${i%N+1} 颗"><span class="ball"></span><span class="lid">?</span></button>`
+  ).join("");
+  clearBoardUI();
+  decorate();
+
+  me = store("grme-" + c.t);
+  if(players().length && me === null && $("share").classList.contains("hidden")) showPicker(); else renderMe();
+  updateStatus();
+  if(c.t) startNet(c.t); else setNet("off", "单机模式");
+}
+/* 随机排布：同一个房间、同一轮，所有设备算出来的一样 */
+function rng(seed){
+  let h = 1779033703 ^ seed.length;
+  for(let i=0;i<seed.length;i++){ h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+}
+function allLines(N){
+  const L = [];
+  for(let r=0;r<N;r++) L.push([...Array(N)].map((_,c) => r*N+c));
+  for(let c=0;c<N;c++) L.push([...Array(N)].map((_,r) => r*N+c));
+  L.push([...Array(N)].map((_,k) => k*N+k));
+  L.push([...Array(N)].map((_,k) => k*N+(N-1-k)));
+  return L;
+}
+/* ---------- 悬念引擎：颜色在挖开的那一刻才决定 ----------
+   规则：另一种颜色永远连不成线；真实颜色尽量拖到最后一颗（3×3）/ 最后几颗（5×5）才连上。
+   同一房间所有设备按同样的顺序、同样的种子计算，结果完全一致。 */
+function lines(){ return st._L || (st._L = allLines(cfg.m)); }
+const MAXN = () => cfg.m === 3 ? 1 : 4;     // 金色彩蛋最多几颗
+function complete(s, c){ return lines().some(l => l.every(i => s[i] === c)); }
+function alive(s){ return lines().some(l => l.every(i => s[i] === "T" || !s[i])); }
+function cnt(s, c){ let n = 0; for(const x of s) if(x === c) n++; return n; }
+function legal(s, i){            // 这一颗可以是哪些颜色：另一色不能连线、真实色还要有机会连线
+  const out = [];
+  for(const c of ["T","O","N"]){
+    if(c === "N" && cnt(s, "N") >= MAXN()) continue;
+    const t = s.slice(); t[i] = c;
+    if(complete(t, "O")) continue;
+    if(!complete(t, "T") && !alive(t)) continue;
+    out.push([c, t]);
+  }
+  return out;
+}
+/* 3×3：精确求解，保证无论大家按什么顺序挖，都是最后一颗才连成线 */
+const memoW = new Map();
+function W(s){
+  const key = s.map(x => x || ".").join(""); if(memoW.has(key)) return memoW.get(key);
+  const und = []; s.forEach((c,i) => { if(!c) und.push(i); });
+  let res = true;
+  for(const i of und){
+    let ok = false;
+    for(const [c,t] of legal(s, i)){
+      if(complete(t, "T")){ if(und.length === 1){ ok = true; break; } }
+      else if(und.length > 1 && W(t)){ ok = true; break; }
+    }
+    if(!ok){ res = false; break; }
+  }
+  memoW.set(key, res); return res;
+}
+/* 5×5：随机推演，尽量把连线拖到最后 4 颗 */
+function greedy(s, i, r){
+  let best = null;
+  for(const [c,t] of legal(s, i)){
+    const early = complete(t, "T") && t.some(x => !x);
+    const key = [early ? 1 : 0, c === "N" ? 1 : 0, Math.abs(cnt(t,"T") - cnt(t,"O")) + r()*1.5];
+    if(!best || key[0] < best[0][0] || (key[0] === best[0][0] && (key[1] < best[0][1] || (key[1] === best[0][1] && key[2] < best[0][2])))) best = [key, c];
+  }
+  return best ? best[1] : "T";
+}
+function rollout(s, und, r){
+  s = s.slice(); und = und.slice();
+  for(let k=und.length-1;k>0;k--){ const j = Math.floor(r()*(k+1)); [und[k],und[j]] = [und[j],und[k]]; }
+  let d = s.length - und.length;
+  for(const i of und){ s[i] = greedy(s, i, r); d++; if(complete(s, "T")) return d; }
+  return -50;
+}
+function threats(s, c){ return lines().filter(l => l.filter(i => s[i] === c).length === l.length - 1 && l.some(i => !s[i])).length; }
+function decide(i){
+  const s = st.hid, N = cfg.m, total = N*N;
+  const r = rng((cfg.t || "local") + "|" + st.round + "|" + st.order.length + "|" + i);
+  const und = []; s.forEach((c,k) => { if(!c && k !== i) und.push(k); });
+  let best = null;
+  for(const [c,t] of legal(s, i)){
+    let score;
+    if(N === 3){
+      if(complete(t, "T")) score = und.length === 0 ? 1 : 0;
+      else score = und.length > 0 && W(t) ? 1 : 0;
+    }else{
+      if(complete(t, "T")) score = (total - und.length >= total - 3) ? .95 : 0;
+      else{ let ok = 0; const R = 24; for(let k=0;k<R;k++) if(rollout(t, und, r) >= total - 3) ok++; score = ok / R; }
+    }
+    score += .002 * (threats(t,"O") + threats(t,"T")) - .004 * Math.abs(cnt(t,"T") - cnt(t,"O")) - (c === "N" ? .03 : 0) + .003 * r();
+    if(!best || score > best[0]) best = [score, c];
+  }
+  const c = best ? best[1] : "T";
+  return c === "T" ? cfg.g : c === "N" ? "n" : (cfg.g === "b" ? "r" : "b");
+}
+function setColor(i, col){
+  st.colors[i] = col; st.hid[i] = col === cfg.g ? "T" : col === "n" ? "N" : "O";
+  $("board").children[i].querySelector(".ball").className = "ball " + col;
+}
+function decorate(){
+  const rim = $("rim"); if(rim.childElementCount) return;
+  let h = "";
+  const R = 44.5, n = 26;
+  for(let k=0;k<n;k++){
+    const a = k/n*Math.PI*2, x = 50 + R*Math.cos(a), y = 50 + R*Math.sin(a);
+    h += `<span class="rosette" style="left:${x}%;top:${y}%;--r:${Math.round(k*47)%360}deg"></span>`;
+    const a2 = (k+.5)/n*Math.PI*2, r2 = 37.5;
+    h += `<span class="pearlet" style="left:${50 + r2*Math.cos(a2)}%;top:${50 + r2*Math.sin(a2)}%"></span>`;
+  }
+  rim.innerHTML = h;
+  let f = "";
+  for(let k=0;k<34;k++){
+    const a = Math.random()*Math.PI*2, r = 31 + Math.random()*8, sz = 3 + Math.random()*6;
+    f += `<i style="left:${50 + r*Math.cos(a)}%;top:${50 + r*Math.sin(a)}%;width:${sz}px;height:${sz*0.7}px;transform:rotate(${Math.random()*180}deg)"></i>`;
+  }
+  $("flecks").innerHTML = f;
+}
+function players(){ return cfg.w || []; }
+function turnName(){ return players().length ? players()[(st.order.length + st.skips) % players().length] : ""; }
+
+function clearBoardUI(){
+  [...$("board").children].forEach(el => el.className = el.className.replace(/\s*(open|win)/g, ""));
+  $("line").innerHTML = "";
+  $("result").classList.add("hidden");
+  $("log").textContent = "";
+}
+
+/* 自己是谁 */
+function showPicker(){
+  const box = $("names"); box.innerHTML = "";
+  players().forEach(n => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.textContent = n;
+    b.addEventListener("click", () => { me = n; store("grme-" + cfg.t, n); $("picker").classList.add("hidden"); renderMe(); updateStatus(); });
+    box.appendChild(b);
+  });
+  $("picker").classList.remove("hidden");
+}
+$("watch").addEventListener("click", () => { me = ""; store("grme-" + cfg.t, ""); $("picker").classList.add("hidden"); renderMe(); updateStatus(); });
+function renderMe(){
+  const el = $("me");
+  if(!players().length){ el.classList.add("hidden"); return; }
+  el.classList.remove("hidden"); el.textContent = "";
+  el.append(me ? `你是：${me} ` : "你在围观 ");
+  const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.textContent = "换人";
+  b.addEventListener("click", showPicker); el.append(b);
+}
+
+function updateStatus(){
+  if(st.done) return;
+  const s = $("status"); s.textContent = "";
+  if(players().length){
+    const t = turnName();
+    s.append("轮到 ");
+    const w = document.createElement("span"); w.className = "who"; w.textContent = t; s.append(w);
+    s.append(t === me ? " ——就是你！点一颗挖开" : " 来挖一颗");
+    if(t !== me){
+      const k = document.createElement("button"); k.type = "button"; k.className = "ghost skip"; k.textContent = `${t} 不在，跳过`;
+      k.addEventListener("click", () => send({k:"skip", r:st.round, n:st.order.length + st.skips}));
+      s.append(k);
+    }
+  }else s.textContent = st.order.length ? "继续挖！看看哪个颜色先连成线" : "点任意一颗巧克力，把它挖开";
+}
+
+$("board").addEventListener("click", e => {
+  const cell = e.target.closest(".cell");
+  if(!cell || st.done) return;
+  const i = +cell.dataset.i;
+  if(st.open[i]) return;
+  if(players().length){
+    if(!me){ toast("先选一下你是谁，或者就在旁边围观～"); if(me === null) showPicker(); return; }
+    if(turnName() !== me){ toast(`还没轮到你哦，现在轮到 ${turnName()}`); return; }
+  }
+  const msg = {k:"dig", r:st.round, i, w:me || ""};
+  if(net && net.online){ if(st.pending === i) return; st.pending = i; cell.classList.add("pending"); send(msg).finally(() => { st.pending = null; cell.classList.remove("pending"); }); }
+  else applyDig(msg, true);
+});
+
+function applyDig(m, local){
+  if(m.r !== st.round || st.open[m.i] || st.done) return;
+  const cell = $("board").children[m.i]; if(!cell) return;
+  setColor(m.i, decide(m.i));
+  st.open[m.i] = true; st.order.push(m.i);
+  cell.classList.add("open");
+  crumbs(cell);
+  if(!st.loading) beep(st.colors[m.i] === "b" ? 523 : 659, .1);
+  const ln = findLine();
+  if(ln){ st.done = true; st.finder = m.w || ""; reveal(ln); return; }
+  if(m.w && !st.loading) $("log").textContent = `${m.w} 挖出了一颗${st.colors[m.i] === "b" ? "蓝色" : st.colors[m.i] === "n" ? "金色彩蛋" : "粉色"}`;
+  updateStatus();
+}
+function applySkip(m){
+  if(m.r !== st.round || st.done || m.n !== st.order.length + st.skips) return;
+  st.skips++; updateStatus();
+}
+function applyReset(m){
+  if(m.r <= st.round) return;
+  st.round = m.r; st.colors.fill(null); st.hid.fill(null); st.open.fill(false); st.order = []; st.skips = 0; st.done = false; st.finder = "";
+  clearBoardUI(); updateStatus(); $("reveal").classList.remove("show");
+}
+function handle(m){
+  if(!m || typeof m !== "object") return;
+  if(m.k === "dig" && Number.isInteger(m.i) && m.i >= 0 && m.i < st.open.length) applyDig({k:"dig", r:+m.r||0, i:m.i, w:String(m.w||"").slice(0,20)});
+  else if(m.k === "skip") applySkip({r:+m.r||0, n:+m.n});
+  else if(m.k === "reset") applyReset({r:+m.r||0});
+}
+function findLine(){
+  const N = cfg.m, o = st.open, col = st.colors, lines = [];
+  for(let r=0;r<N;r++) lines.push([...Array(N)].map((_,c) => r*N+c));
+  for(let c=0;c<N;c++) lines.push([...Array(N)].map((_,r) => r*N+c));
+  lines.push([...Array(N)].map((_,k) => k*N+k));
+  lines.push([...Array(N)].map((_,k) => k*N+(N-1-k)));
+  return lines.find(l => l.every(i => o[i]) && l.every(i => col[i] === col[l[0]])) || null;
+}
+
+async function reveal(ln){
+  const boy = cfg.g === "b", quiet = st.loading;
+  $("status").textContent = "连成一线了！";
+  ln.forEach(i => $("board").children[i].classList.add("win"));
+  drawLine(ln);
+  const name = cfg.n || "宝宝";
+  const post = (st.finder ? `是 ${st.finder} 挖出了关键的最后一颗 · ` : "") + `一共挖了 ${st.order.length} 颗`;
+  $("rPre").textContent = `${cfg.p ? cfg.p + "，" : ""}恭喜你们！${name} 是一个…`;
+  $("rBig").textContent = boy ? "男宝宝" : "女宝宝";
+  $("rBig").style.color = boy ? "var(--blue-d)" : "var(--pink-d)";
+  $("rPost").textContent = post;
+  $("result").classList.remove("hidden");
+  $("status").textContent = ""; $("log").textContent = "";
+  if(quiet) return;
+  beep(392, .25, "triangle", .1); beep(523, .25, "triangle", .1, .25); beep(659, .4, "triangle", .1, .5);
+  await sleep(1500);
+  showReveal();
+}
+function showReveal(){
+  const boy = cfg.g === "b", v = $("reveal");
+  v.style.setProperty("--c1", boy ? "#a9d0ef" : "#f8c3d2");
+  v.style.setProperty("--c2", boy ? "#4a86bd" : "#d36d8c");
+  $("vPre").textContent = `${cfg.p ? cfg.p + " · " : ""}${cfg.n || "宝宝"} 是一个…`;
+  $("vIts").textContent = boy ? "It's a Boy!" : "It's a Girl!";
+  $("vZh").textContent = boy ? "男宝宝" : "女宝宝";
+  $("vPost").textContent = $("rPost").textContent;
+  // 重新触发入场动画
+  v.querySelectorAll(".pre,.its,.zh,.post,.row").forEach(el => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
+  v.classList.add("show");
+  balloons(boy);
+  fanfare(); burst(boy); setTimeout(() => burst(boy), 900); setTimeout(() => burst(boy), 1900);
+}
+function balloons(boy){
+  const box = $("balloons"); box.innerHTML = "";
+  const cols = boy ? ["#bcdcf5","#7fb3dd","#4a86bd","#e8d3a8","#ffffff"] : ["#fbd3df","#f0a3b8","#d36d8c","#e8d3a8","#ffffff"];
+  for(let k=0;k<16;k++){
+    const c = cols[k % cols.length], w = 54 + Math.random()*46;
+    const d = document.createElement("div"); d.className = "balloon";
+    d.style.left = (Math.random()*96 - 4) + "%";
+    d.style.setProperty("--w", w + "px"); d.style.setProperty("--d", (5 + Math.random()*4) + "s"); d.style.setProperty("--dl", (Math.random()*2.2) + "s");
+    d.style.setProperty("--sx", (Math.random()*120 - 60) + "px"); d.style.setProperty("--rot", (Math.random()*30 - 15) + "deg");
+    d.innerHTML = `<svg viewBox="0 0 60 120" width="100%"><defs><radialGradient id="bg${k}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".85"/></radialGradient></defs>
+      <path d="M30 2C14 2 4 15 4 30c0 18 15 34 26 40 11-6 26-22 26-40C56 15 46 2 30 2z" fill="url(#bg${k})"/><path d="M27 70h6l-3 5z" fill="${c}"/>
+      <path d="M30 75c-4 10 4 18 0 28s3 12 0 16" stroke="rgba(160,130,90,.55)" stroke-width="1" fill="none"/></svg>`;
+    box.appendChild(d);
+  }
+}
+function drawLine(ln){
+  const stage = $("stage").getBoundingClientRect(), cells = $("board").children;
+  const ctr = i => { const r = cells[i].getBoundingClientRect(); return [(r.left + r.width/2 - stage.left)/stage.width*100, (r.top + r.height/2 - stage.top)/stage.height*100]; };
+  const [x1,y1] = ctr(ln[0]), [x2,y2] = ctr(ln[ln.length-1]);
+  const col = cfg.g === "b" ? "#ffffff" : "#ffffff";
+  $("line").setAttribute("viewBox","0 0 100 100");
+  $("line").innerHTML = `<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#f6e2b8"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#d4ae6c"/></linearGradient></defs>
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="200" stroke-dashoffset="200" style="filter:drop-shadow(0 0 2px rgba(200,162,107,.9))"><animate attributeName="stroke-dashoffset" to="0" dur=".9s" fill="freeze"/></line>`;
+}
+function crumbs(cell){
+  if(st.loading) return;
+  const clips = ["polygon(0 0,100% 0,50% 60%)","polygon(100% 0,100% 100%,40% 50%)","polygon(0 100%,100% 100%,50% 40%)","polygon(0 0,0 100%,60% 50%)","polygon(20% 0,80% 0,50% 100%)","polygon(0 30%,100% 10%,70% 100%)"];
+  clips.forEach((cp,k) => {
+    const sh = document.createElement("i"); sh.className = "shard";
+    const a = k/clips.length*Math.PI*2 + Math.random()*.5, d = 40 + Math.random()*35;
+    sh.style.clipPath = cp; sh.style.setProperty("--x", Math.cos(a)*d + "px"); sh.style.setProperty("--y", Math.sin(a)*d - 20 + "px");
+    sh.style.setProperty("--rot", (Math.random()*360 - 180) + "deg");
+    cell.appendChild(sh); setTimeout(() => sh.remove(), 800);
+  });
+  for(let k=0;k<12;k++){
+    const sp = document.createElement("i"); sp.className = "spark";
+    const a = Math.random()*Math.PI*2, d = 25 + Math.random()*45;
+    sp.style.setProperty("--x", Math.cos(a)*d + "px"); sp.style.setProperty("--y", Math.sin(a)*d + "px");
+    sp.style.animationDelay = (.1 + Math.random()*.2) + "s";
+    cell.appendChild(sp); setTimeout(() => sp.remove(), 1200);
+  }
+}
+$("openAll").addEventListener("click", () => {
+  [...$("board").children].forEach((el,i) => {
+    if(st.open[i]) return;
+    if(!st.colors[i]){ const t = st.hid.slice(); t[i] = "O"; setColor(i, complete(t, "O") ? "n" : (cfg.g === "b" ? "r" : "b")); }
+    setTimeout(() => el.classList.add("open"), i*60);
+  });
+});
+$("again").addEventListener("click", showReveal);
+$("vAgain").addEventListener("click", () => { burst(cfg.g === "b"); fanfare(); balloons(cfg.g === "b"); });
+$("vClose").addEventListener("click", () => $("reveal").classList.remove("show"));
+$("reset").addEventListener("click", () => {
+  const m = {k:"reset", r:st.round + 1};
+  applyReset(m); send(m);
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+$("invite").addEventListener("click", () => $("share").classList.remove("hidden"));
+$("shareClose").addEventListener("click", () => { $("share").classList.add("hidden"); if(players().length && me === null) showPicker(); });
+$("copyLink").addEventListener("click", async () => {
+  try{ await navigator.clipboard.writeText(location.href); toast("已复制，去发给大家吧"); }
+  catch(e){ const r = document.createRange(); r.selectNodeContents($("link")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("已选中，请长按复制"); }
+});
+
+/* ---------- 联网同步（ntfy.sh） ---------- */
+function setNet(kind, text){ const el = $("net"); el.className = "net " + kind; el.lastElementChild.textContent = text; }
+function stopNet(){ if(net){ net.stop = true; try{ net.es && net.es.close(); }catch(e){} clearTimeout(net.timer); net = null; } }
+function eat(raw){
+  if(!raw || raw.event !== "message" || !raw.id || st.seen.has(raw.id)) return;
+  st.seen.add(raw.id); net.last = raw.id;
+  try{ handle(JSON.parse(raw.message)); }catch(e){}
+}
+async function startNet(topic){
+  const me_ = net = { stop:false, last:"all", es:null, timer:0, topic };
+  setNet("", "正在连接…");
+  // 1) 先把之前大家挖过的补上
+  try{
+    st.loading = true;
+    const res = await fetch(SYNC + topic + "/json?poll=1&since=all", {cache:"no-store"});
+    if(!res.ok) throw new Error(res.status);
+    const lines = (await res.text()).split("\n").filter(Boolean).map(l => { try{ return JSON.parse(l); }catch(e){ return null; } });
+    // 先找最新一轮，只重放这一轮
+    let maxR = 0;
+    lines.forEach(l => { try{ const m = JSON.parse(l && l.message); if(m && m.k === "reset") maxR = Math.max(maxR, +m.r||0); }catch(e){} });
+    if(maxR > st.round) applyReset({r:maxR});
+    lines.forEach(eat);
+  }catch(e){
+    if(me_.stop) return;
+    st.loading = false;
+    setNet("off", "暂时连不上网络同步，可以先在这台设备上玩");
+  }
+  st.loading = false;
+  if(me_.stop) return;
+  // 2) 实时订阅
+  const open = () => {
+    if(me_.stop) return;
+    const es = new EventSource(SYNC + topic + "/sse?since=" + encodeURIComponent(net.last));
+    me_.es = es;
+    es.onopen = () => { me_.online = true; setNet("on", "已联网，大家看到的是同一块蛋糕"); };
+    es.onmessage = ev => { try{ eat(JSON.parse(ev.data)); }catch(e){} };
+    es.onerror = () => {
+      me_.online = false; setNet("off", "网络不稳，正在重连…");
+      if(es.readyState === 2){ me_.timer = setTimeout(open, 3000); }
+    };
+  };
+  open();
+}
+async function send(m){
+  if(!cfg.t) return;
+  for(let n=0;n<3;n++){
+    try{
+      const res = await fetch(SYNC + cfg.t, {method:"POST", body:JSON.stringify(m)});
+      if(res.ok) return;
+      if(res.status === 429){ toast("操作太快啦，稍等几秒再试"); return; }
+    }catch(e){}
+    await sleep(800);
+  }
+  toast("这一下没同步出去，检查一下网络");
+}
+
+/* ---------- 声音 ---------- */
+let actx = null;
+function beep(f, dur, type="sine", vol=.12, when=0){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + when;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .02);
+  }catch(e){}
+}
+function fanfare(){ [523,659,784,1047].forEach((f,i) => beep(f, .35, "triangle", .12, i*.13)); }
+
+/* ---------- 彩带 ---------- */
+const cv = $("fx"), cx = cv.getContext("2d");
+let parts = [], raf = null;
+function resize(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener("resize", resize); resize();
+function burst(boy){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const pal = boy ? ["#7fb3dd","#4a86bd","#cfe4f6","#ffffff","#e8cf9c","#c8a26b"] : ["#f0a3b8","#d36d8c","#fde0e8","#ffffff","#e8cf9c","#c8a26b"];
+  const W = cv.width, H = cv.height, s = devicePixelRatio;
+  for(let i=0;i<220;i++){
+    const L = i % 2 === 0;
+    parts.push({x: L ? 0 : W, y: H*.75, vx: (L?1:-1)*(6+Math.random()*10)*s, vy: -(12+Math.random()*14)*s,
+      w: (6+Math.random()*6)*s, h: (10+Math.random()*8)*s, r: Math.random()*6, vr: (Math.random()-.5)*.4,
+      c: pal[i % pal.length], shape: Math.random() < .2 ? "star" : (Math.random() < .3 ? "dot" : "rect"), life: 0});
+  }
+  if(!raf) raf = requestAnimationFrame(tick);
+}
+function tick(){
+  const s = devicePixelRatio;
+  cx.clearRect(0,0,cv.width,cv.height);
+  for(const p of parts){
+    p.vy += .35*s; p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+    if(p.shape === "star"){ cx.font = `${p.h*1.5}px serif`; cx.fillText("✦", 0, 0); }
+    else if(p.shape === "dot"){ cx.beginPath(); cx.arc(0,0,p.w/2,0,7); cx.fill(); }
+    else cx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.life*.15)));
+    cx.restore();
+  }
+  parts = parts.filter(p => p.y < cv.height + 50);
+  raf = parts.length ? requestAnimationFrame(tick) : (cx.clearRect(0,0,cv.width,cv.height), null);
+}
+
+route();
+}
+</script>
+</body>
+</html>
