@@ -621,7 +621,7 @@ async function reveal(ln){
   const name = cfg.n || "宝宝";
   const post = (st.finder ? `是 ${st.finder} 挖出了关键的最后一颗 · ` : "") + `一共挖了 ${st.order.length} 颗`;
   $("rPre").textContent = `${cfg.p ? cfg.p + "，" : ""}恭喜你们！${name} 是一个…`;
-  $("rBig").textContent = boy ? "男宝宝" : "女宝宝";
+  $("rBig").textContent = boy ? "小王子" : "小公主";
   $("rBig").style.color = boy ? "var(--blue-d)" : "var(--pink-d)";
   $("rPost").textContent = post;
   $("result").classList.remove("hidden");
@@ -637,7 +637,7 @@ function showReveal(){
   v.style.setProperty("--c2", boy ? "#4a86bd" : "#d36d8c");
   $("vPre").textContent = `${cfg.p ? cfg.p + " · " : ""}${cfg.n || "宝宝"} 是一个…`;
   $("vIts").textContent = boy ? "It's a Boy!" : "It's a Girl!";
-  $("vZh").textContent = boy ? "男宝宝" : "女宝宝";
+  $("vZh").textContent = boy ? "小王子" : "小公主";
   $("vPost").textContent = $("rPost").textContent;
   // 重新触发入场动画
   v.querySelectorAll(".pre,.its,.zh,.post,.row").forEach(el => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
