@@ -422,7 +422,7 @@ function allLines(N){
    规则：另一种颜色永远连不成线；真实颜色尽量拖到最后一颗（3×3）/ 最后几颗（5×5）才连上。
    同一房间所有设备按同样的顺序、同样的种子计算，结果完全一致。 */
 function lines(){ return st._L || (st._L = allLines(cfg.m)); }
-const MAXN = () => cfg.m === 3 ? 1 : 4;     // 金色彩蛋最多几颗
+const MAXN = () => cfg.m === 3 ? 1 : 5;     // 金色彩蛋最多几颗
 function complete(s, c){ return lines().some(l => l.every(i => s[i] === c)); }
 function alive(s){ return lines().some(l => l.every(i => s[i] === "T" || !s[i])); }
 function cnt(s, c){ let n = 0; for(const x of s) if(x === c) n++; return n; }
@@ -454,15 +454,17 @@ function W(s){
   memoW.set(key, res); return res;
 }
 /* 5×5：随机推演，尽量把连线拖到最后 4 颗 */
+function nalive(t){ return lines().filter(l => l.every(i => t[i] === "T" || !t[i]) && l.some(i => !t[i])).length; }
 function greedy(s, i, r){
   let best = null;
   for(const [c,t] of legal(s, i)){
-    const early = complete(t, "T") && t.some(x => !x);
-    const key = [early ? 1 : 0, c === "N" ? 1 : 0, Math.abs(cnt(t,"T") - cnt(t,"O")) + r()*1.5];
-    if(!best || key[0] < best[0][0] || (key[0] === best[0][0] && (key[1] < best[0][1] || (key[1] === best[0][1] && key[2] < best[0][2])))) best = [key, c];
+    const early = complete(t, "T") && t.filter(x => !x).length > 3, na = nalive(t);
+    const key = [early ? 1 : 0, na >= 2 ? 0 : 1, c === "N" ? 1 : 0, Math.abs(cnt(t,"T") - cnt(t,"O")) + r()*1.5 - .3*na];
+    if(!best || cmp(key, best[0]) < 0) best = [key, c];
   }
   return best ? best[1] : "T";
 }
+function cmp(a, b){ for(let k=0;k<a.length;k++) if(a[k] !== b[k]) return a[k] - b[k]; return 0; }
 function rollout(s, und, r){
   s = s.slice(); und = und.slice();
   for(let k=und.length-1;k>0;k--){ const j = Math.floor(r()*(k+1)); [und[k],und[j]] = [und[j],und[k]]; }
@@ -483,8 +485,9 @@ function decide(i){
       else score = und.length > 0 && W(t) ? 1 : 0;
     }else{
       if(complete(t, "T")) score = (total - und.length >= total - 3) ? .95 : 0;
-      else{ let ok = 0; const R = 24; for(let k=0;k<R;k++) if(rollout(t, und, r) >= total - 3) ok++; score = ok / R; }
+      else{ let ok = 0; const R = 36; for(let k=0;k<R;k++) if(rollout(t, und, r) >= total - 3) ok++; score = ok / R; }
     }
+    if(N === 5) score += .01 * Math.min(nalive(t), 4);
     score += .002 * (threats(t,"O") + threats(t,"T")) - .004 * Math.abs(cnt(t,"T") - cnt(t,"O")) - (c === "N" ? .03 : 0) + .003 * r();
     if(!best || score > best[0]) best = [score, c];
   }
